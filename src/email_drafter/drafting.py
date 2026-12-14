@@ -63,13 +63,37 @@ def _plain_text(payload: dict[str, Any]) -> str | None:
     return None
 
 
-def thread_to_text(thread: dict[str, Any]) -> str:
-    blocks = []
-    for message in thread.get("messages", []):
-        lines = [f"{name}: {header(message, name) or ''}" for name in ("From", "Date", "Subject")]
-        body = _plain_text(message.get("payload", {})) or message.get("snippet", "")
-        blocks.append("\n".join(lines) + "\n\n" + body.strip())
-    return "\n\n---\n\n".join(blocks)
+MAX_THREAD_CHARS = 20000
+OMITTED_NOTE = "[earlier messages omitted]"
+SHORTENED_NOTE = "[message shortened]"
+_SEPARATOR = "\n\n---\n\n"
+
+
+def _message_block(message: dict[str, Any]) -> str:
+    lines = [f"{name}: {header(message, name) or ''}" for name in ("From", "Date", "Subject")]
+    body = _plain_text(message.get("payload", {})) or message.get("snippet", "")
+    return "\n".join(lines) + "\n\n" + body.strip()
+
+
+def thread_to_text(thread: dict[str, Any], max_chars: int = MAX_THREAD_CHARS) -> str:
+    blocks = [_message_block(message) for message in thread.get("messages", [])]
+    kept: list[str] = []
+    used = 0
+    omitted = False
+    for block in reversed(blocks):
+        cost = len(block) + (len(_SEPARATOR) if kept else 0)
+        if used + cost > max_chars:
+            if not kept:
+                room = max(max_chars - len(SHORTENED_NOTE) - 1, 0)
+                kept.append(block[:room] + " " + SHORTENED_NOTE)
+            omitted = True
+            break
+        kept.append(block)
+        used += cost
+    kept.reverse()
+    if omitted:
+        kept.insert(0, OMITTED_NOTE)
+    return _SEPARATOR.join(kept)
 
 
 def read_style_guide(path: str) -> str:

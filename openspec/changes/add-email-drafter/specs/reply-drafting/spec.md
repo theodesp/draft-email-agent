@@ -54,6 +54,24 @@ The system SHALL write each draft following a style guide file that the user pro
 - **WHEN** the style guide file cannot be found
 - **THEN** the system stops with an error that names the file and creates no draft
 
+### Requirement: Long threads are shortened
+The system SHALL limit the thread text sent to the model to a fixed number of characters. It SHALL keep the most recent messages, drop the oldest ones first, and mark that earlier messages were left out.
+
+#### Scenario: Short thread is unchanged
+- **GIVEN** a thread shorter than the limit
+- **WHEN** the model is called
+- **THEN** it receives every message and no omission note
+
+#### Scenario: Long thread loses its oldest messages
+- **GIVEN** a thread longer than the limit
+- **WHEN** the model is called
+- **THEN** it receives the newest messages that fit, a note that earlier messages were omitted, and nothing older
+
+#### Scenario: One message is longer than the limit
+- **GIVEN** a thread whose newest message alone is longer than the limit
+- **WHEN** the model is called
+- **THEN** that message is cut to the limit and marked as shortened
+
 ### Requirement: The user decides what is sent
 The system SHALL leave every draft unsent and unchanged after it is saved, so that only the user can edit or send it in Gmail.
 

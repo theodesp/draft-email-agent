@@ -54,6 +54,13 @@
 - [x] 7.7 Report expected failures briefly, refuse a message with no thread ID, and replace line breaks in header values. Verify with the CLI error tests, the thread ID test and the line-break test
 - [x] 7.8 Prove the guard through the real service builder, and check the tests fail when the guard is weakened. Verify with the end-to-end request test, and with a manual run that allows every request, stops refusing redirects, and uses prefix matching, each of which makes a test fail
 
+## 8. Improvements
+
+- [x] 8.1 Give every dependency a version range and list the packages the code imports directly (`google-auth-httplib2`, `httplib2`). Verify `pip install -e ".[dev]"` succeeds and the tests pass
+- [x] 8.2 Add `ruff` and `mypy` to the dev tools and to CI, and fix what they report. Verify `ruff check .` and `mypy` pass locally and the workflow YAML parses
+- [x] 8.3 Limit the thread text sent to the model, keeping the newest messages. Verify with the short, long and single-long-message tests
+- [x] 8.4 State in the README that the login flow and the real Gmail path are untested until the manual run. Verify the README has a Status section
+
 ## Workflow follow-up
 
 - Archive the change after the manual run passes, so the requirements move into `openspec/specs/`.

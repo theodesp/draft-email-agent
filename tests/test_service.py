@@ -2,7 +2,7 @@ import pytest
 from google.oauth2.credentials import Credentials
 
 from email_drafter.gmail import build_service
-from email_drafter.guard import GuardedGmail, GuardError, GuardedHttp
+from email_drafter.guard import GuardedGmail, GuardedHttp, GuardError
 
 
 def test_the_production_service_builder_installs_the_http_guard():

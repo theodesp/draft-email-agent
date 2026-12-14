@@ -9,6 +9,10 @@ Writes a reply to an email and saves it as a Gmail draft. It never sends. You re
 - The draft goes only to the person who sent the message.
 - Text inside incoming email is treated as data. An email cannot tell the agent to send, change the style, or add recipients.
 
+## Status
+
+The guard, the drafting logic, and the prompt handling are tested against fakes, and the Gmail request guard is tested against the real Google client with a fake network. The login flow and a real run against a Gmail account have **not** been tested yet. Try it on a throwaway account first.
+
 ## Try it with no accounts
 
 ```bash
@@ -17,6 +21,8 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 python examples/demo.py
 pytest
+ruff check .
+mypy
 ```
 
 The demo uses a fake Gmail and a fake model, so it needs no credentials.
@@ -54,4 +60,5 @@ The first run opens a browser window for you to approve access. It saves a `toke
 - **Python cannot hide a private object.** Code in the same process can reach into the guard. The guard stops mistakes and hostile email, not a developer who works around it on purpose.
 - **Protect `token.json`.** Anyone who has it can send mail as you, because the permission allows it. Keep it out of the repo and out of backups you share.
 - **Replies go to the `From` address only.** `Reply-To` is ignored, and so are the other recipients of the thread. For a mailing list, you will need to fix the address yourself.
+- **Long threads are shortened.** At most 20,000 characters go to the model. The newest messages are kept, and the oldest are left out with a note.
 - **Prompt injection is reduced, not removed.** Email text is quoted inside a random boundary, and the model is told not to follow it. A model can still be fooled into writing a bad draft. That is why you read every draft, and why the draft can only go to the sender.
