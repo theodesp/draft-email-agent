@@ -128,7 +128,6 @@ def test_a_failed_login_shows_a_short_error_and_exits_with_an_error(monkeypatch,
 
 
 def test_a_refused_request_shows_a_short_error(monkeypatch, capsys):
-    from email_drafter import drafting
     from email_drafter.cli import main
     from email_drafter.guard import GuardError
 
