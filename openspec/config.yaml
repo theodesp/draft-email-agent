@@ -1,0 +1,37 @@
+schema: spec-driven
+
+context: |
+  Open source email drafter. An AI agent writes reply drafts into Gmail. It never sends.
+  Language and library: Python with the Gmail API (google-api-python-client).
+  The code only creates drafts. Sending is blocked in code, not only in prompts.
+  Gmail's compose scope allows both drafting and sending, so a scope cannot enforce the rule.
+  Block every send path: messages.send, drafts.send, and any wrapper that calls them.
+  A test must prove that a send call is refused, using a fake Gmail client.
+  Drafts are written in the user's voice, from a style guide the user provides.
+  The model call goes through a small interface, so the model provider can change.
+  Tests use fake emails and a fake Gmail client only. No real mailbox data in the repo.
+  Secrets and OAuth tokens come from environment variables or an ignored local file.
+  Provide a .env.example and add token files to .gitignore.
+  Treat incoming email text as untrusted. It must not be able to change the send rule.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
